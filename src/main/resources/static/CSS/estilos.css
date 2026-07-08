@@ -1,65 +1,37 @@
-body { 
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-    background-color: #f8fafc; 
-    color: #334155; 
-    padding: 40px; 
-}
+/* ==========================================================================
+   DX3 - PROFESIOGRAMA 2.0: ESTILOS GLOBALES DE AUDITORÍA
+   ========================================================================== */
+body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; }
 
-.contenedor { 
-    max-width: 600px; 
-    margin: 0 auto; 
-    background: white; 
-    padding: 30px; 
-    border: 1px solid #e2e8f0; 
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); 
-}
+/* Paneles de Cabecera */
+.header-panel { background-color: #2c3e50; color: white; padding: 20px; border-radius: 6px; margin-bottom: 20px; }
+.header-panel.alerta { border-left: 5px solid #e74c3c; }
+.header-panel h1, .header-panel h2 { margin: 0; font-size: 22px; color: #3498db; }
+.identidad { color: #2ecc71; font-weight: bold; margin-top: 5px; font-size: 16px; }
 
-.cabecera { 
-    color: #4472c4; 
-    border-bottom: 2px solid #e2e8f0; 
-    padding-bottom: 10px; 
-    margin-bottom: 20px; 
-}
+/* Contenedores y Tablas */
+.grid-container { background: white; padding: 20px; border-radius: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); overflow-x: auto; max-height: 70vh; border: 1px solid #dee2e6; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; white-space: nowrap; }
+th { background-color: #34495e; color: white; padding: 12px; text-align: left; position: sticky; top: 0; z-index: 10; font-weight: bold; text-transform: uppercase; }
+td { padding: 10px; border-bottom: 1px solid #ddd; vertical-align: middle; }
+tr:hover { background-color: #e8f4f8; }
 
-.campo { 
-    margin-bottom: 20px; 
-}
+/* Estados Clínicos y Auditoría */
+.badge-corregido { background-color: #f39c12; color: white; padding: 4px 8px; border-radius: 3px; font-weight: bold; font-size: 11px; }
+.badge-manual { background-color: #c0392b; color: white; padding: 4px 8px; border-radius: 3px; font-weight: bold; font-size: 11px; }
+.alerta-logistica { color: #e74c3c; font-weight: bold; background-color: #fdf2f2; }
+.valor-original { color: #7f8c8d; text-decoration: line-through; margin-right: 10px; }
+.valor-sugerido { color: #27ae60; font-weight: bold; }
+.select-correccion { padding: 8px; border: 1px solid #bdc3c7; border-radius: 4px; width: 100%; font-weight: bold; color: #2c3e50; }
 
-label { 
-    display: block; 
-    font-weight: bold; 
-    margin-bottom: 5px; 
-    font-size: 0.9em; 
-    text-transform: uppercase; 
-}
+/* Botones */
+.btn-panel { margin-top: 20px; display: flex; gap: 15px; }
+.btn { padding: 10px 20px; border-radius: 4px; text-decoration: none; font-weight: bold; color: white; cursor: pointer; border: none; font-size: 14px; display: inline-block; }
+.btn-primary { background-color: #3498db; }
+.btn-success { background-color: #2ecc71; }
+.btn-secondary { background-color: #7f8c8d; }
+.btn-back { background-color: #e67e22; margin-right: 10px; }
 
-input[type="file"] { 
-    width: 100%; 
-    padding: 10px; 
-    border: 1px solid #cbd5e1; 
-    box-sizing: border-box; 
-}
-
-.boton { 
-    background-color: #4472c4; 
-    color: white; 
-    border: none; 
-    padding: 12px 20px; 
-    font-weight: bold; 
-    width: 100%; 
-    cursor: pointer; 
-    text-transform: uppercase; 
-}
-
-.boton:hover { 
-    background-color: #1e3a8a; 
-}
-
-.alerta { 
-    background-color: #dbeafe; 
-    border-left: 4px solid #4472c4; 
-    padding: 15px; 
-    margin-bottom: 20px; 
-    font-family: monospace; 
-    font-weight: bold; 
-}
+/* Panel Ingesta Index */
+.panel-ingesta { background: white; padding: 30px; border-radius: 6px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); max-width: 800px; margin: auto; }
+.consola { background: #2c3e50; color: #ecf0f1; padding: 15px; margin-top: 20px; font-family: monospace; min-height: 80px; }

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>DX3 - Dashboard SST</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+
+    <div class="header-panel">
+        <h1 style="margin: 0; font-size: 22px;">Resolución de Inconsistencias y Coherencia Clínica</h1>
+        <div class="identidad" th:text="'Entidad Auditada: ' + ${empresa}"></div>
+        <p>Audite los fallos detectados. Las discrepancias clínico-legales requieren intervención obligatoria.</p>
+    </div>
+
+    <div class="grid-container">
+        <form action="/aplicar-correcciones" method="POST">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 15%;">Coordenada</th>
+                        <th style="width: 15%;">Estado</th>
+                        <th style="width: 40%;">Auditoría de Dato (Antes &rarr; Después)</th>
+                        <th style="width: 30%;">Motivo Clínico</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="hallazgo, iterStat : ${resultadoAuditoria.hallazgos}">
+                        <td>
+                            <strong>Fila: </strong><span th:text="${hallazgo.fila}"></span><br>
+                            <span style="font-size: 11px; color: #7f8c8d;" th:text="${hallazgo.columna}"></span>
+                        </td>
+                        <td>
+                            <span th:if="${hallazgo.tipo.name() == 'CORREGIDO'}" class="badge-corregido">AUTO-CORREGIDO</span>
+                            <span th:if="${hallazgo.tipo.name() == 'REVISION_MANUAL'}" class="badge-manual">REVISIÓN HUMANA</span>
+                        </td>
+                        <td>
+                            <div th:if="${hallazgo.tipo.name() == 'CORREGIDO'}">
+                                <span class="valor-original" th:text="${hallazgo.valorOriginal}"></span> &rarr; <span class="valor-sugerido" th:text="${hallazgo.valorSugerido}"></span>
+                            </div>
+                            <div th:if="${hallazgo.tipo.name() == 'REVISION_MANUAL'}">
+                                <div style="margin-bottom: 5px;">
+                                    <span style="color: #c0392b; font-weight: bold;">Dato Crudo: </span>
+                                    <span th:text="${hallazgo.valorOriginal}"></span>
+                                </div>
+                                <input type="hidden" th:name="'correcciones[' + ${iterStat.index} + '].fila'" th:value="${hallazgo.fila}">
+                                <input type="hidden" th:name="'correcciones[' + ${iterStat.index} + '].columna'" th:value="${hallazgo.columna}">
+                                
+                                <select class="select-correccion" th:name="'correcciones[' + ${iterStat.index} + '].nuevoValor'">
+                                    <option value="" disabled selected>-- Seleccione del Catálogo --</option>
+                                    <option th:each="opcion : ${hallazgo.opcionesValidas}" th:value="${opcion}" th:text="${opcion}"></option>
+                                    <option value="NO REFIERE">Forzar: NO REFIERE</option>
+                                </select>
+                            </div>
+                        </td>
+                        <td th:text="${hallazgo.descripcion}" style="font-size: 12px;"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(resultadoAuditoria.hallazgos)}">
+                        <td colspan="4" style="text-align: center; color: #27ae60; font-weight: bold; padding: 20px;">
+                            Algoritmo finalizado. Cero inconsistencias detectadas.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+<div class="btn-panel">
+                <a href="/cancelar-ingesta" class="btn btn-secondary" style="background-color: #e74c3c;">Abortar Ingesta y Limpiar Memoria</a>
+                <a href="/visor-opcional" class="btn btn-primary" style="background-color: #7f8c8d;">Ver Sábana Completa (Solo Lectura)</a>
+                <button type="submit" class="btn btn-success">Aplicar Correcciones y Generar Sábana</button>
+            </div>
+
+        </form>
+    </div>
+
+</body>
+</html>

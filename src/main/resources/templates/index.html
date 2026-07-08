@@ -1,40 +1,46 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>DX3 - Motor de Ingesta</title>
-    
-    <!-- Enlace estandarizado con purga de caché (?v=1) para forzar la lectura -->
-    <link rel="stylesheet" th:href="@{/css/estilos.css?v=1}">
+    <title>DX3 - Ecosistema Profesiograma 2.0</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+    <style>
+        /* Reglas exclusivas para el centrado del panel de inicio */
+        .layout-centrado { display: flex; justify-content: center; align-items: center; min-height: 90vh; flex-direction: column; }
+        .panel-principal { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 600px; border-top: 5px solid #3498db; }
+        .file-input-wrapper { margin: 25px 0; border: 2px dashed #bdc3c7; padding: 20px; text-align: center; border-radius: 6px; background-color: #f8f9fa; }
+        input[type="file"] { font-size: 15px; color: #2c3e50; }
+    </style>
 </head>
 <body>
-    <div class="contenedor">
-        <h2 class="cabecera">Módulo de Ingesta y Auditoría</h2>
-        
-        <!-- Bloque de notificación de servidor -->
-        <div th:if="${mensaje}" class="alerta">
-            <span th:text="${mensaje}"></span>
-        </div>
 
-        <form action="/procesar-matriz" method="post" enctype="multipart/form-data">
-            <div class="campo">
-                <label for="archivo">Matriz Poblacional (Archivo .XLSX)</label>
-                <input type="file" id="archivo" name="archivo" accept=".xlsx" required>
+    <div class="layout-centrado">
+        <div class="panel-principal">
+            
+            <h1 style="color: #2c3e50; margin-top: 0; font-size: 24px; text-align: center;">Módulo de Ingesta DX3</h1>
+            <p style="color: #7f8c8d; text-align: center; margin-bottom: 25px;">Seleccione la matriz poblacional (.csv, .xlsx) para ejecutar la extracción determinista y la auditoría clínica.</p>
+
+            <div th:if="${mensaje != null}" style="background-color: #fdf2f2; border-left: 4px solid #e74c3c; padding: 15px; margin-bottom: 20px; color: #c0392b; font-weight: bold; border-radius: 4px;" th:text="${mensaje}"></div>
+            
+            <form action="/procesar-matriz" method="POST" enctype="multipart/form-data">
+                <div class="file-input-wrapper">
+                    <input type="file" name="archivo" required accept=".csv, .xlsx">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 16px; padding: 15px;">Ejecutar Extracción Estricta</button>
+            </form>
+
+            <hr style="margin: 40px 0; border: none; border-top: 1px solid #eee;">
+
+            <h3 style="color: #2c3e50; font-size: 16px; margin-top: 0;">Diagnóstico de Túnel API: Llama-3.1-8b-instruct</h3>
+            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                <input type="text" id="inputPreguntaLlm" placeholder="Inyecte vector de prueba..." style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+                <button onclick="ejecutarTestLlm()" class="btn" style="background-color: #34495e;">Auditar API</button>
+            </div>
+            
+            <div id="consolaSalidaLlm" class="consola" style="font-size: 12px; margin-top: 0; border-radius: 4px;">
+                [STANDBY] Esperando inyección...
             </div>
 
-            <button type="submit" class="boton">Ejecutar Extracción Automática</button>
-        </form>
-
-        <div style="margin-top: 40px; padding: 25px; border: 1px solid #bdc3c7; border-radius: 6px; background-color: #ffffff; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
-        <h3 style="color: #2c3e50; border-bottom: 2px solid #2ecc71; padding-bottom: 10px; margin-top: 0;">Diagnóstico de Túnel API: NVIDIA Llama-3.1-8b-instruct</h3>
-        
-        <div style="display: flex; gap: 10px; margin-top: 20px;">
-            <input type="text" id="inputPreguntaLlm" placeholder="Ingrese un comando o pregunta técnica para certificar el token..." style="flex: 1; padding: 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px;">
-            <button onclick="ejecutarTestLlm()" style="padding: 12px 24px; background-color: #34495e; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Auditar API</button>
-        </div>
-
-        <div id="consolaSalidaLlm" style="margin-top: 20px; padding: 15px; background-color: #f4f6f9; border-left: 4px solid #3498db; min-height: 80px; font-family: 'Courier New', Courier, monospace; font-size: 13px; color: #333; overflow-wrap: break-word;">
-            [STANDBY] Esperando inyección de comandos...
         </div>
     </div>
 
@@ -42,34 +48,28 @@
         async function ejecutarTestLlm() {
             const pregunta = document.getElementById('inputPreguntaLlm').value;
             const consola = document.getElementById('consolaSalidaLlm');
-            
             if (!pregunta) {
                 consola.innerHTML = "<span style='color: #e74c3c;'>[ERROR] El vector de entrada está vacío.</span>";
                 return;
             }
-
-            consola.innerHTML = "<span style='color: #f39c12;'>[PROCESANDO] Estableciendo conexión cifrada con clúster NVIDIA...</span>";
-
+            consola.innerHTML = "<span style='color: #f39c12;'>[PROCESANDO] Estableciendo conexión cifrada...</span>";
             try {
-                const response = await fetch('/api/test-nvidia', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ pregunta: pregunta })
+                const res = await fetch('/api/test-nvidia', {
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify({ pregunta })
                 });
-                
-                const data = await response.json();
-                
-                if (response.ok && data.choices && data.choices.length > 0) {
-                    consola.innerHTML = "<strong style='color: #27ae60;'>[DICTAMEN LLM]:</strong><br><br>" + data.choices[0].message.content.replace(/\n/g, '<br>');
+                const data = await res.json();
+                if (res.ok) {
+                    consola.innerHTML = "<span style='color: #2ecc71;'>[DICTAMEN LLM]:</span><br>" + data.choices[0].message.content.replace(/\n/g, '<br>');
                 } else {
                     consola.innerHTML = "<span style='color: #e74c3c;'>[RECHAZO API]:</span> " + JSON.stringify(data);
                 }
-            } catch (error) {
-                consola.innerHTML = "<span style='color: #e74c3c;'>[FALLO ESTRUCTURAL]:</span> " + error.message;
+            } catch (err) {
+                consola.innerHTML = "<span style='color: #e74c3c;'>[FALLO ESTRUCTURAL]:</span> " + err.message;
             }
         }
     </script>
 
-    </div>
 </body>
 </html>
